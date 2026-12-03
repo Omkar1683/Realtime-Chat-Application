@@ -15,7 +15,10 @@ const SignUpPage = () => {
   
   const{mutate:signupMutation,isPending,error} = useMutation({
     mutationFn: signup,
-    onSuccess:() => queryClient.invalidateQueries({queryKey:["authUser"]}),
+    onSuccess:(data) => {
+      queryClient.setQueryData(["authUser"], data);
+      queryClient.invalidateQueries({queryKey:["authUser"]});
+    },
   })
 
   const handleSignup =(e)=>{
@@ -36,7 +39,7 @@ const SignUpPage = () => {
      </div>
      {/*Error Message IF ANY*/}
   {error && (<div className='alert alert-error mb-4'>
-<span>{error.response.data.message}</span>
+<span>{error.response?.data?.message || "Something went wrong"}</span>
   </div>)}
 
      <div className='w-full'>

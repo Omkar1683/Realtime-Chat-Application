@@ -21,12 +21,13 @@ const OnboardingPage = () => {
   });
   const {mutate:onboardingMutation,isPending}=useMutation({
     mutationFn:completeOnboarding,
-    onSuccess:()=>{
+    onSuccess:(data)=>{
       toast.success("Profile onboarded successfully");
+      queryClient.setQueryData(["authUser"], data);
       queryClient.invalidateQueries({queryKey:["authUser"]});
     },
     onError: (error)=>{
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Something went wrong");
     }
   })
   const handleSubmit = (e) =>{

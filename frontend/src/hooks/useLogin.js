@@ -1,14 +1,16 @@
-import { QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
-import React from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { login } from '../lib/api';
 
 const useLogin = () => {
-    const QueryClient = useQueryClient();
+  const queryClient = useQueryClient();
   const { mutate, isPending, error } = useMutation({
-     mutationFn: login,
-     onSuccess: () => QueryClient.invalidateQueries({ queryKey: ["authUser"] })
-   });
-   return {error,isPending,loginMutation:mutate};
-}
+    mutationFn: login,
+    onSuccess: (data) => {
+      queryClient.setQueryData(["authUser"], data);
+      queryClient.invalidateQueries({ queryKey: ["authUser"] });
+    },
+  });
+  return { error, isPending, loginMutation: mutate };
+};
 
-export default useLogin
+export default useLogin;
